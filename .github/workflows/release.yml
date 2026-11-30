@@ -609,7 +609,7 @@ jobs:
             const pkg = JSON.parse(fs.readFileSync('package.json'));
             pkg.author = 'kingchenc <support@wickra.org>';
             pkg.repository = { type: 'git', url: 'https://github.com/wickra-lib/wickra-screener' };
-            pkg.homepage = 'https://github.com/wickra-lib/wickra-screener';
+            pkg.homepage = 'https://screener.wickra.org';
             pkg.bugs = { url: 'https://github.com/wickra-lib/wickra-screener/issues' };
             pkg.license = 'MIT OR Apache-2.0';
             fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2));

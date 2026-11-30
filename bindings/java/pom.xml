@@ -11,7 +11,7 @@
 
   <name>wickra-screener</name>
   <description>The data-driven multi-symbol scan core for the JVM over the Wickra C ABI (FFM/Panama): build a Screener from a spec, drive it with commands, read back scan reports.</description>
-  <url>https://github.com/wickra-lib/wickra-screener</url>
+  <url>https://screener.wickra.org</url>
 
   <licenses>
     <license>
