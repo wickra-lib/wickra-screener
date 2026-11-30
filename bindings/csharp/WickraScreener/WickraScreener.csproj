@@ -14,7 +14,7 @@
     <Authors>kingchenc</Authors>
     <Description>The data-driven multi-symbol scan core for .NET over the Wickra C ABI: build a Screener from a spec, drive it with commands, read back scan reports.</Description>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/wickra-lib/wickra-screener</PackageProjectUrl>
+    <PackageProjectUrl>https://screener.wickra.org</PackageProjectUrl>
     <RepositoryUrl>https://github.com/wickra-lib/wickra-screener</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>trading;screener;scan;streaming;indicators;ffi;native</PackageTags>

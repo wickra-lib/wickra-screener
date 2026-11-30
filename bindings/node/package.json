@@ -21,7 +21,7 @@
   "bugs": {
     "url": "https://github.com/wickra-lib/wickra-screener/issues"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-screener",
+  "homepage": "https://screener.wickra.org",
   "files": [
     "index.js",
     "index.d.ts",
