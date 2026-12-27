@@ -61,7 +61,7 @@ let report = screener.evaluate();
 
 ## Status
 
-**0.3.3 — the current release.** Batch and streaming scans, cross-section, breadth and the
+**0.3.4 — the current release.** Batch and streaming scans, cross-section, breadth and the
 side feeds work in every language; `cargo install wickra-screener` installs the command
 line tool. [ROADMAP.md](ROADMAP.md) has what is done, what is open and what is not planned.
 

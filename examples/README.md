@@ -7,7 +7,7 @@ universe (`AAA` at 5, `BBB` at 15) and prints the report — so `BBB` matches.
 ## What every example prints
 
 ```text
-wickra-screener 0.3.3
+wickra-screener 0.3.4
 {"matches":[{"symbol":"BBB","matched":true,"values":{"price.close":15.0}}],"scanned":2}
 ```
 

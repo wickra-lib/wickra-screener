@@ -29,14 +29,14 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-screener</artifactId>
-  <version>0.3.3</version>
+  <version>0.3.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-screener:0.3.3")
+implementation("org.wickra:wickra-screener:0.3.4")
 ```
 
 The scanner for your platform is taken out of the jar when the first `Screener` is made. If
