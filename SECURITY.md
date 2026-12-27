@@ -72,9 +72,9 @@ chain.
   workspace sets `unsafe_code = "forbid"`. The one exception is the C ABI
   ([`bindings/c`](bindings/c)), whose thin FFI shim is necessarily `unsafe`
   because it dereferences caller-supplied pointers. It adds no scan logic,
-  checks every handle and string for NULL, validates UTF-8, and catches panics
-  at the boundary rather than letting one unwind into a foreign runtime — so the
-  safe core's guarantees still cover all computation.
+  checks every handle and string for NULL and validates UTF-8. A panic does not
+  unwind into a foreign runtime: the release profile is `panic = "abort"`, so it
+  would end the process. The safe core's guarantees still cover all computation.
 - *Input robustness* — a `ScanSpec` is validated before a scan begins, including
   rejecting a spec whose indicators need a feed the caller cannot supply; a
   division that is not finite yields no value rather than a surprise; and the
