@@ -11,22 +11,15 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for Java. `org.wickra:wickra-screener` — prebuilt native library inside the jar, no JNI, no system dependencies.**
 
-JVM bindings for the `wickra-screener` data-driven core over its C ABI hub
-(FFM / Panama, `java.lang.foreign`). Build a `Screener` from a spec JSON, drive
-it with command JSON, read back scan reports — the same protocol as every other
-binding.
+An end-of-day job for a list of stocks: read the candles, scan them against the rules your
+analysts keep as JSON, and store the ranked matches. New rules need no new build.
 
 ## Requirements
 
-- Java 22+ (the Foreign Function & Memory API is stable since 22).
-- Run with `--enable-native-access=ALL-UNNAMED`.
-- The native library (`wickra_screener`) must be resolvable — either on the
-  library path or via the `native.lib.dir` system property pointing at the
-  directory that holds `libwickra_screener.{so,dylib}` / `wickra_screener.dll`.
+Java from version 22 on, with `--enable-native-access=ALL-UNNAMED` among its arguments; the
+scan itself runs outside the JVM.
 
 ## Install
 
@@ -36,18 +29,19 @@ Maven:
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra-screener</artifactId>
-  <version>0.3.3</version>
+  <version>0.3.4</version>
 </dependency>
 ```
 
 Gradle:
 
 ```kotlin
-implementation("org.wickra:wickra-screener:0.3.3")
+implementation("org.wickra:wickra-screener:0.3.4")
 ```
 
-The native library ships prebuilt per platform inside the jar and is
-extracted automatically on first use. There is nothing to compile.
+The scanner for your platform is taken out of the jar when the first `Screener` is made. If
+you point `-Dnative.lib.dir` at a folder, the one in there is used, for instance after
+`cargo build -p wickra-screener-c`.
 
 ## Quick start
 
@@ -71,33 +65,21 @@ System.out.println(Screener.version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Screener(String specJson)` | Build a screener from a spec JSON (throws `IllegalArgumentException` on an invalid spec). |
-| `String command(String cmdJson)` | Apply a command JSON, return the response JSON. |
-| `static String version()` | The library version. |
-| `close()` | Free the native handle (via `AutoCloseable`). |
+A rule file with a mistake is found at once: the constructor throws
+`IllegalArgumentException`. For data that is missing or a command that is misspelt, look at
+`ok` in the answer. Besides `scan` there are six commands, in
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the Java Foreign Function & Memory API over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+About 51.3 ms in the core for a thousand symbols and twenty indicators, 513 for ten
+thousand ([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/java/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/java)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Java API page:** <https://screener.wickra.org/api/java>
+- **Example:** [`examples/java/Scan.java`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/java/Scan.java)
+- **Rules to begin with:** [Cookbook.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/Cookbook.md)
 
 ## Security
 

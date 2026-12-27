@@ -48,9 +48,16 @@ feed.
 
 ## JSON-over-C-ABI
 
-Every binding reaches this through one entry point, `command(json) -> json`:
-`{"cmd":"scan","data":{...}}` runs a batch scan; the streaming verbs feed and
-evaluate incrementally. The binding returns the core's response string verbatim,
+Every binding reaches this through one entry point, `command(json) -> json`. The `cmd` is
+one of seven:
+
+- `scan` with `data`, a list of candles per symbol — a batch scan, answered with a report
+- `feed` with `symbol` and `candle`, `feed_batch` for several candles of a symbol — folds
+  them into the state
+- `evaluate` — the report of the state as it stands
+- `set_spec` with `spec`, `reset`, `version`
+
+A command that cannot be done is answered with `{"ok":false,"error":...}`. The binding returns the core's response string verbatim,
 which is why the output is byte-identical across all ten languages.
 
 ## See also

@@ -11,31 +11,27 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for C / C++. `cargo build -p wickra-screener-c --release` — a prebuilt shared/static library plus a generated `wickra_screener.h`, no system dependencies.**
 
-The C ABI is the hub every C-capable language (C, C++, C#, Go, Java, R) links
-against. It exposes `wickra-screener-core` as a tiny, JSON-shaped surface built as both
-a `cdylib` (dynamic library) and a `staticlib`.
+Screen conditions that live in a file and not in your binary: a C or C++ program scans
+whatever the user wrote down, over as many symbols as it has candles for.
 
 ## Install
 
-Grab the prebuilt header + library for your platform from the
-[GitHub releases](https://github.com/wickra-lib/wickra-screener/releases) — each archive
-has `wickra_screener.h`, the C++ wrapper where the binding ships one, and the shared/static
-library — or build from source:
-
 ```bash
+# wickra-screener-c-<target>.tar.gz with header, shared and static library:
+#   https://github.com/wickra-lib/wickra-screener/releases
+# or from a checkout, into target/release/:
 cargo build -p wickra-screener-c --release
-# -> target/release/libwickra_screener.{so,dylib} or wickra_screener.dll (+ import lib) + a staticlib
 ```
 
-Then compile against the header and link the library.
+The archives are for C. From C++ you can add
+[`wickra_screener.hpp`](https://github.com/wickra-lib/wickra-screener/blob/main/bindings/c/include/wickra_screener.hpp),
+one file with the class `wickra::Screener`.
 
 ## Quick start
 
-[`examples/c/scan.c`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/c/scan.c) is the runnable example the CI smoke job executes; in full:
+[`examples/c/scan.c`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/c/scan.c) looks for closes above 10 and finds one:
 
 ```c
 /* A minimal C example: run a scan through the wickra-screener C ABI. */
@@ -97,72 +93,41 @@ int32_t         wickra_screener_command(WickraScreener *handle,
 const char     *wickra_screener_version(void);
 ```
 
-- **`wickra_screener_new`** builds a screener from a spec JSON. Returns `NULL`
-  if the argument is null, not UTF-8, or not a valid spec.
-- **`wickra_screener_free`** destroys a handle (null is a no-op).
-- **`wickra_screener_command`** applies a command JSON and writes the response
-  JSON into the caller's buffer using a length-out protocol (below).
-- **`wickra_screener_version`** returns a static, NUL-terminated version string
-  (do not free).
+Feed the ticks with a small buffer and read the report with one of the right size:
 
-### Command / response protocol
+```c
+char ack[64];
+wickra_screener_command(s, feed_cmd, ack, sizeof ack);               /* {"ok":true} */
 
-Everything after construction goes through `wickra_screener_command`. Commands
-are JSON objects with a `"cmd"` field: `set_spec`, `feed`, `feed_batch`,
-`evaluate`, `scan`, `reset`, `version`. Responses are JSON, e.g.
-`{"matches":[...],"scanned":N}` for a scan or `{"ok":true}` for a mutation.
+int32_t len = wickra_screener_command(s, "{\"cmd\":\"evaluate\"}", NULL, 0);
+char *report = malloc((size_t)len + 1);                              /* len leaves the NUL out */
+wickra_screener_command(s, "{\"cmd\":\"evaluate\"}", report, (size_t)len + 1);
+/* len < 0: -1 a null pointer, -2 not UTF-8, -3 a panic was caught */
+```
 
-The response is returned via a caller-owned buffer with a length-out protocol —
-the callee never allocates memory the caller must free:
-
-1. Call with `out = NULL`, `cap = 0` to learn the response length `len`
-   (excluding the terminating NUL).
-2. Allocate `len + 1` bytes and call again; the response plus a NUL is written.
-
-Whenever `len < cap`, the response is written on that call, so a
-sufficiently-large buffer needs only one call.
-
-Return codes:
-
-| Return   | Meaning                                             |
-|----------|-----------------------------------------------------|
-| `>= 0`   | Response length in bytes (excluding the NUL).       |
-| `-1`     | A required pointer (`handle` or `cmd_json`) is null. |
-| `-2`     | `cmd_json` is not valid UTF-8.                       |
-| `-3`     | A panic was caught at the boundary.                 |
-
-Domain errors (a bad spec, an unknown command) are **not** negative — they come
-back in-band as `{"ok":false,"error":...}` JSON in the buffer.
+An answer that did not fit is kept for the next call with the same command, so a candle is
+not folded twice and a scan not repeated. Without a valid spec there is no handle, `NULL`;
+a command that cannot be done is answered with `{"ok":false,"error":...}`. The seven
+commands: [STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ### Header generation
 
-`include/wickra_screener.h` is generated with [cbindgen] and committed; CI fails
-if it drifts from the source. Regenerate after changing the ABI:
-
 ```sh
+# after a change to the ABI; CI makes sure the committed header is current
 cbindgen --config cbindgen.toml --crate wickra-screener-c --output include/wickra_screener.h
 ```
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of the C ABI itself, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
+About 80 000 symbols a second with five indicators and 19 000 with twenty, whether the
+universe has a hundred or ten thousand:
 [BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/c/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/c)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **C and C++ API page:** <https://screener.wickra.org/api/c>
+- **Examples:** [`scan.c`, `scan.cpp` and the streaming tests](https://github.com/wickra-lib/wickra-screener/tree/main/examples/c)
+- **What a condition can say:** [CONDITIONS.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/CONDITIONS.md)
 
 ## Security
 

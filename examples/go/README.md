@@ -1,17 +1,15 @@
 # Wickra Screener examples — Go
 
-Runnable Go examples for the [Wickra Screener Go binding](../../bindings/go). The binding links against the
-prebuilt C ABI library, so build and stage it once before running anything:
+`scan.go` screens two symbols with the [Go binding](../../bindings/go). Before `go run` can
+link it, the scanner has to be built and laid into the binding's `lib/`:
 
 ```bash
 cargo build -p wickra-screener-c --release
-mkdir -p bindings/go/lib/linux_amd64
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
 cp target/release/libwickra_screener.so bindings/go/lib/linux_amd64/
 ```
 
 ## Run
-
-As the CI examples job runs it, from the repository root:
 
 ```bash
 cd examples/go && go run .
@@ -21,4 +19,4 @@ cd examples/go && go run .
 
 | Example | What it does |
 |---------|--------------|
-| `scan.go` | A runnable Go example: scan a small universe through the binding. |
+| `scan.go` | Spec and candles are constants; swap them for a file and a feed. |

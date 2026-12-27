@@ -11,27 +11,18 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for C#. `dotnet add package Wickra.Screener` — prebuilt native library, no system dependencies.**
 
-.NET bindings for [`wickra-screener`](https://github.com/wickra-lib/wickra-screener)
-over the C ABI hub, via source-generated P/Invoke. Build a `Screener` from a spec
-JSON, drive it with command JSON and read back scan reports — the same protocol
-the CLI and every other binding speak.
+A watch list that fills itself: the user picks conditions in your .NET application, you save
+them as JSON, and after each bar the symbols that meet them come back, best first.
 
 ## Install
 
 ```bash
-dotnet add package Wickra.Screener
+dotnet add package Wickra.Screener     # .NET 8 or later
 ```
 
-The native library ships prebuilt per platform under `runtimes/<rid>/native/`,
-selected automatically. There is nothing to compile. Targets .NET 8 and later.
-
-Requires .NET 8+. The native library (`wickra_screener`) must be resolvable on the
-loader path — `PATH` on Windows, `LD_LIBRARY_PATH` on Linux, `DYLD_LIBRARY_PATH`
-on macOS. Licensed under `MIT OR Apache-2.0`.
+Every supported platform finds its native scanner in the package.
 
 ### Building from this repository (contributors)
 
@@ -57,29 +48,29 @@ const string spec = """
 """;
 
 using var screener = new Screener(spec);
-string report = screener.Command("""{"cmd":"scan","data":{ … }}""");
+string report = screener.Command("""
+{"cmd":"scan","data":{
+ "AAA":[{"time":1,"open":5,"high":5,"low":5,"close":5,"volume":1}],
+ "BBB":[{"time":1,"open":15,"high":15,"low":15,"close":15,"volume":1}]}}
+""");
+Console.WriteLine(report); // {"matches":[{"symbol":"BBB",...}],"scanned":2}
 ```
+
+`ArgumentException` tells you that the saved spec is not one; later problems are in the
+answer, under `"ok":false`. To go on with live candles, `feed` and `evaluate` are described
+in [STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of `[LibraryImport]` P/Invoke over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+A thousand symbols and five indicators: about 12.7 ms in the core, fast enough to scan while
+somebody moves a slider
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/csharp/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/csharp)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **C# API page:** <https://screener.wickra.org/api/csharp>
+- **The matches as objects:** [`Program.cs`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/csharp/Scan/Program.cs)
+- **Fields of a report:** [CONDITIONS.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/CONDITIONS.md#result-keys)
 
 ## Security
 

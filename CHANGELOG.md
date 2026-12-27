@@ -7,11 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-27
+
+Corrected documentation and refreshed dependencies; the library code is unchanged.
+
 ### Changed
 
+- **Built on wickra-core 2.2.2.** Fifteen bounded oscillators, among them
+  `Stochastic`, `WilliamsR`, `Cmo` and `Tsi`, stay inside their documented range at
+  saturation; other values of these indicators move by at most a few units in the last
+  place.
+- **The family pins follow the owners' releases.** `wickra-backtest-core` =0.2.3
+  -> =0.2.4, `wickra-exchange` =0.2.3 -> =0.2.4 -- the exact pins this
+  repository keeps on its siblings move to the versions those repositories
+  release in the same train, and every tracked lockfile follows.
+- **A release is not measured by Codecov.** A version bump changes generated
+  version strings, which counted as untested lines; the tests run as before.
+- **macOS is tested once, after the merge.** `ci.yml` runs a pull request on
+  Linux and Windows; the push to `main` adds one macOS job that runs the same steps
+  for every binding, and a release publishes only once that run is green.
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
+- **A release no longer asks Maven Central for its own version.** The check
+  whether a version is already on Maven Central read it with `mvn help:evaluate`,
+  which first downloads maven-help-plugin from Central; under Central's
+  throttling (429) that download failed a release's Maven job. The version is
+  now read from `bindings/java/pom.xml` directly.
+- **The READMEs say what this repository has.** The C# quick start runs as it stands; the
+  npm WebAssembly package is wasm-pack's bundler build without `init()`; the jar and the
+  NuGet package bring the native library; the release archives carry the C header, not the
+  C++ one. `docs/STREAMING.md` lists the seven commands of a `Screener`.
+- **Dependency updates from Dependabot (#245-#247):** `@napi-rs/cli` 3.11.1 in the
+  Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0 and twelve GitHub Actions.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230,
+  `pin-project-lite` 0.2.19 and `ecdsa` 0.17.1:** `cargo deny check` failed on the
+  advisories of `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the
+  yanked `serde` 1.0.229 and `ecdsa` 0.17.0.
 
 ## [0.3.3] - 2026-11-27
 
@@ -951,7 +986,8 @@ three that worked went ahead anyway. There is no GitHub Release for `0.1.0`.
   either. Both yanked crates are now off their withdrawn releases (0.10.2 and
   0.14.1, same APIs), and all four checks pass against the wider graph.
 
-[Unreleased]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.3...HEAD
+[Unreleased]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.4...HEAD
+[0.3.4]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.3...v0.3.4
 [0.3.3]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.2...v0.3.3
 [0.3.2]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/wickra-lib/wickra-screener/compare/v0.3.0...v0.3.1

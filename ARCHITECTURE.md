@@ -158,8 +158,8 @@ Documented so a contributor does not re-discover them.
 - **Coverage measures `wickra-screener-core` under `--no-default-features` only.** The
   parallel path, the CLI and the bindings are exercised by their own suites but
   do not appear in the coverage figure, so that number is narrower than it looks.
-- **The first release is gated on `wickra-exchange` reaching crates.io.** The
-  optional `live` feature depends on it from git, and cargo refuses a git
-  dependency in a published package whether or not the feature is on — which in
-  turn blocks the release page, and with it the R `configure` and the r-universe
-  entry. See the *Publication* section of [`ROADMAP.md`](ROADMAP.md).
+- **Every sibling crate has to come from crates.io.** The optional `live` feature
+  depends on `wickra-exchange`, and cargo refuses a git dependency in a published
+  package whether or not the feature is on — which would block the release page, and
+  with it the R `configure` and the r-universe build. It held up the first release;
+  see the *Publication* section of [`ROADMAP.md`](ROADMAP.md).

@@ -11,42 +11,26 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for R. `install.packages("wickrascreener", repos = "https://wickra-lib.r-universe.dev")` — over the C ABI via `.Call`, prebuilt library fetched on install.**
 
-R bindings for the `wickra-screener` data-driven core, over its C ABI hub
-(`.Call`). Build a screener from a spec JSON, drive it with command JSON, read
-back scan reports — the same protocol as the CLI and every other binding.
+Factor screens without a panel data frame: rank a cross-section by momentum, keep the top
+decile, require market breadth, and get the names with the values that put them there.
 
 ## Install
-
-From r-universe:
 
 ```r
 install.packages("wickrascreener", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-The package's `configure` downloads the prebuilt C ABI library for this exact
-version from the GitHub release and bundles it, so an ordinary install needs
-nothing but a C toolchain (Rtools on Windows) for the thin `.Call` glue layer. To
-build against a local checkout instead, point it at the header and library with
-the environment variables below.
+It takes R 4.1 or later and, for one small C file, a compiler; that is Rtools on Windows.
+The scanner of the same release is loaded from GitHub on the way.
 
 ### Building from this repository (contributors)
 
-The package links the `wickra_screener` C ABI, located out-of-tree via two
-environment variables:
-
 ```bash
-# Build the C ABI shared library first.
 cargo build -p wickra-screener-c --release
-
-export WKSCREEN_INC="$PWD/bindings/c/include"
-export WKSCREEN_LIB="$PWD/target/release"
-# The loader must also find the shared library at run time:
-export LD_LIBRARY_PATH="$WKSCREEN_LIB:$LD_LIBRARY_PATH"   # PATH on Windows
-
+export WKSCREEN_INC="$PWD/bindings/c/include" WKSCREEN_LIB="$PWD/target/release"   # yours, no download
+export LD_LIBRARY_PATH="$WKSCREEN_LIB:$LD_LIBRARY_PATH"                            # PATH on Windows
 R CMD INSTALL bindings/r
 Rscript bindings/r/tests/run_tests.R
 ```
@@ -74,32 +58,21 @@ cat(wkscreen_version(), "\n")
 
 ### API
 
-| Function | Description |
-|----------|-------------|
-| `wkscreen_new(spec_json)` | Build a screener from a spec JSON (errors on an invalid spec). |
-| `wkscreen_command(screener, cmd_json)` | Apply a command JSON, return the response JSON. |
-| `wkscreen_version()` | The library version. |
+`jsonlite::fromJSON` turns the report into a data frame of matches, `values` as columns. An R
+error means that `wkscreen_new` was given no valid spec. Anything wrong after that is told
+by `"ok":false` in the string. The commands are in
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of R's native `.Call` interface over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+About 5.3 ms in the core for a hundred symbols with twenty indicators
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/r/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/r)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **R API page:** <https://screener.wickra.org/api/r>
+- **Example:** [`examples/r/scan.R`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/r/scan.R)
+- **How a rank is computed:** [CROSS_SECTION.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/CROSS_SECTION.md#cross-section-metrics)
 
 ## Security
 

@@ -1,9 +1,8 @@
 # Wickra Screener — C / C++ examples
 
-The Wickra Screener C ABI is a single shared/static library plus a generated header
-([`bindings/c/include/wickra_screener.h`](../../bindings/c/include/wickra_screener.h)). Any C-capable
-language links against the same artifact; these examples show the plain-C path
-and, through [`wickra_screener.hpp`](../../bindings/c/include/wickra_screener.hpp), the C++ one.
+`scan.c` scans two symbols and prints the report. It is plain C and includes only
+[`wickra_screener.h`](../../bindings/c/include/wickra_screener.h). For the same in C++ see
+`scan.cpp`, on top of [`wickra_screener.hpp`](../../bindings/c/include/wickra_screener.hpp).
 
 ## Build the library
 
@@ -12,16 +11,6 @@ From the workspace root:
 ```sh
 cargo build -p wickra-screener-c --release
 ```
-
-This produces, in `target/release/`:
-
-| Platform | Shared library | Link target |
-|----------|----------------|-------------|
-| Linux    | `libwickra_screener.so`     | `-lwickra_screener` |
-| macOS    | `libwickra_screener.dylib`  | `-lwickra_screener` |
-| Windows (MSVC) | `wickra_screener.dll` | `wickra_screener.dll.lib` (import lib) |
-
-A static library (`libwickra_screener.a` / `wickra_screener.lib`) is emitted alongside.
 
 ## Build and run the examples
 
@@ -48,12 +37,12 @@ gcc examples/c/scan.c -I bindings/c/include target/release/wickra_screener.dll -
 
 | Example | What it does |
 |---------|--------------|
-| `scan.c` | A minimal C example: run a scan through the wickra-screener C ABI. |
-| `scan.cpp` | A minimal C++ example: run a scan through the wickra-screener C++ wrapper. |
+| `scan.c` | One `scan` command with the candles in it. |
+| `scan.cpp` | The report as a `std::string`, errors as exceptions. |
+| `streaming_test.c`, `streaming_test.cpp` | Tests: candles fed one by one lead to the report of a batch scan. |
+| `golden_test.c` | A test: the reports of [`golden/`](../../golden), byte for byte. |
 
 ## Usage shape
 
-Every call follows the same handle discipline: construct from a spec JSON, drive
-with command JSON, read the response, free the handle exactly once. `wickra_screener.h` is
-the whole contract; the C++ header, where one ships, wraps the handle in a
-move-only RAII type. See [`bindings/c/README.md`](../../bindings/c/README.md).
+If your program runs all day, take the streaming tests as the pattern: `feed` when a candle
+closes, `evaluate` when somebody looks. A `scan` always starts from nothing.

@@ -11,23 +11,17 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for Python. `pip install wickra-screener` — prebuilt wheels for Linux, macOS and Windows, nothing to compile.**
 
-Python bindings for [wickra-screener](https://github.com/wickra-lib/wickra-screener),
-the data-driven multi-symbol scan core. Build a `Screener` from a spec JSON,
-drive it with command JSONs, and read back scan reports — the same command
-protocol every language binding speaks.
+The loop `for symbol in symbols:` with an RSI in it, done for all symbols at once and on all
+cores. Top decile by momentum, or only when most of the market is above its average, are
+conditions here too, not a second pass over a DataFrame.
 
 ## Install
 
 ```bash
-pip install wickra-screener
+pip install wickra-screener     # CPython 3.9 or newer, no dependencies
 ```
-
-Pre-built wheels ship for Linux, macOS and Windows — there is nothing to
-compile and no C library to track down.
 
 ### Building from this repository (contributors)
 
@@ -69,32 +63,22 @@ print([m["symbol"] for m in report["matches"]])  # ['BBB']
 
 ### API
 
-| Method | Description |
-|--------|-------------|
-| `Screener(spec_json)` | Build a screener from a spec JSON (raises `ValueError` if invalid). |
-| `screener.command(cmd_json) -> str` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `feed`, `feed_batch`, `evaluate`, `scan`, `reset`, `version`. |
-| `Screener.version() -> str` | The library version. |
+Candles from pandas become the right dicts with `df.to_dict("records")` if the columns are
+named as above. `Screener(...)` raises `ValueError` on a spec with a mistake in it; a
+command returns a dict with `"ok": False`. Feeding bar by bar and the other commands:
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of PyO3, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+A hundred symbols take about 1.34 ms, a thousand 12.7 and ten thousand 126, always with five
+indicators
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/python/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/python)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Python API page:** <https://screener.wickra.org/api/python>
+- **Example:** [`examples/python/scan.py`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/python/scan.py)
+- **Deciles, z-scores and breadth:** [CROSS_SECTION.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/CROSS_SECTION.md)
 
 ## Security
 

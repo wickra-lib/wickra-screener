@@ -1,6 +1,6 @@
 {
   "name": "wickra-screener-win32-arm64-msvc",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "Native binding for wickra-screener (Windows arm64 MSVC). Installed automatically as an optional dependency of wickra-screener on matching platforms.",
   "main": "wickra-screener.win32-arm64-msvc.node",
   "files": [
@@ -22,5 +22,5 @@
     "type": "git",
     "url": "https://github.com/wickra-lib/wickra-screener"
   },
-  "homepage": "https://github.com/wickra-lib/wickra-screener"
+  "homepage": "https://screener.wickra.org"
 }

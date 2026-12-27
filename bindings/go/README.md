@@ -11,43 +11,29 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for Go. `go get github.com/wickra-lib/wickra-screener-go` — over the C ABI via cgo, prebuilt library bundled in the module.**
 
-[Wickra Screener](https://github.com/wickra-lib/wickra-screener) folds a serde condition tree over each symbol's history against the Wickra library of 495 O(1) streaming indicators and scans the whole universe in parallel. This package is the Go binding: it consumes the C ABI hub through cgo and exposes the `Screener` handle with the same JSON protocol as every other binding.
+A loop that reads the exchange, feeds each candle and evaluates once a minute is a whole
+alert service. A scan over many symbols spreads over your cores by itself, no worker pool
+of yours is needed; keep one `Screener` in one goroutine.
 
 ## Install
 
-Use the published **`wickra-screener-go`** module, which bundles the prebuilt C ABI
-library for every platform, so `go get` + `go build` works with no extra steps
-(a C compiler is still required, as the binding uses cgo):
-
 ```bash
-go get github.com/wickra-lib/wickra-screener-go
+go get github.com/wickra-lib/wickra-screener-go     # links C, so cgo and a C compiler
 ```
 
-`wickra-screener-go` is generated from this directory by the release pipeline: it mirrors
-the Go sources, the vendored C ABI header (`include/wickra_screener.h`) and the prebuilt
-libraries under `lib/<goos>_<goarch>/`. On Linux/macOS the library path is baked
-in via rpath; on Windows the DLL must be discoverable at run time (next to the
-executable or on `PATH`).
+The scanner is part of the module for each platform. On Windows, place
+`wickra_screener.dll` out of `lib/windows_amd64` where your program can find it.
 
 ### Building from this repository (contributors)
 
-This `bindings/go` directory is the development source. To build it directly,
-compile the C ABI hub and stage the library into the per-platform directory cgo
-links against:
-
 ```bash
 cargo build -p wickra-screener-c --release
-mkdir -p bindings/go/lib/linux_amd64                    # match your GOOS_GOARCH
-cp target/release/libwickra_screener.so    bindings/go/lib/linux_amd64/   # Linux
-cp target/release/libwickra_screener.dylib bindings/go/lib/darwin_arm64/  # macOS (arm64)
-cp target/release/wickra_screener.dll      bindings/go/lib/windows_amd64/ # Windows
+mkdir -p bindings/go/lib/linux_amd64      # the directory of your GOOS_GOARCH
+cp target/release/libwickra_screener.so bindings/go/lib/linux_amd64/
+cd bindings/go && go test ./...           # with the library on the loader path
 ```
-
-Then, with the library on the loader path, run `go test ./...` from this directory.
 
 ## Quick start
 
@@ -84,26 +70,22 @@ func main() {
 }
 ```
 
+For the loop use `feed`, `feed_batch` and `evaluate` from
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
+Of the two errors only `New`'s is about the spec. What `Command` could not do is written in
+its answer, `{"ok":false,"error":...}`, with a nil error.
+
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of cgo over the C ABI, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+10 000 symbols with five indicators each: about 126 ms from the first candle to the report,
+in the core
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
-- **Runnable example:** [`examples/go/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/go)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Go API page:** <https://screener.wickra.org/api/go>
+- **Example:** [`examples/go/scan.go`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/go/scan.go)
+- **From recorded data to a live feed:** [STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#equivalence)
 
 ## Security
 

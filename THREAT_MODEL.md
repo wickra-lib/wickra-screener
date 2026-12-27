@@ -16,8 +16,8 @@ This document complements the security assurance case in
 - The **integrity and determinism** of the `ScanReport`: the same spec and data
   must always produce the same result, in every language.
 - The **host process** embedding a binding. A scan must not be able to take it
-  down (panic across FFI, unbounded allocation) or read memory it should not.
-- The **integrity of published artifacts** — the crates, wheels, npm tarballs,
+  down (a panic, an unbounded allocation) or read memory it should not.
+- The **integrity of published artifacts** — the crates, wheels, npm packages,
   NuGet package, jar and C ABI archives users install.
 - The **build and release pipeline** and its secrets (publishing tokens).
 
@@ -31,10 +31,10 @@ credentials, no order flow.
   treated as untrusted even though the caller is not.
 - **Caller → core.** Everything arriving through `Screener::command` (spec, data,
   command) is untrusted and validated (`ScanSpec::validate`) before use.
-- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It wraps
-  every call in `catch_unwind`, guards null pointers, and uses a length-out
-  buffer protocol so no panic or invalid pointer crosses into C / C++ / Go / C# /
-  Java / R.
+- **Binding → C ABI hub.** The hub is the one place `unsafe` is allowed. It guards
+  against null pointers and uses a length-out buffer protocol. It is released with
+  `panic = "abort"`, so a panic ends the process and never unwinds into C / C++ / Go /
+  C# / Java / R.
 - **Optional `live` feature.** Only this pulls `wickra-exchange` to read a public
   symbol universe; data crosses a network boundary from an exchange over TLS. It
   adds a network read but still no credentials and no orders.
@@ -46,7 +46,7 @@ credentials, no order flow.
 | Threat | Mitigation |
 | --- | --- |
 | Memory-safety exploit (buffer overflow, use-after-free) via crafted input | Safe Rust throughout; the workspace sets `unsafe_code = "forbid"`, so the compiler precludes these classes outside the one boundary below. |
-| Misuse of the C ABI FFI boundary (invalid handle, undersized buffer) | `bindings/c` is the sole `unsafe` surface. Its shim adds no scan logic, NULL-checks every handle and string, validates UTF-8, writes only into caller-sized buffers, and catches panics rather than letting one unwind across the boundary. A caller passing a non-NULL but dangling pointer is undefined behaviour by C's own contract — out of scope, as for any C library. |
+| Misuse of the C ABI FFI boundary (invalid handle, undersized buffer) | `bindings/c` is the sole `unsafe` surface. Its shim adds no scan logic, NULL-checks every handle and string, validates UTF-8, and writes only into caller-sized buffers. A panic ends the process (`panic = "abort"`) rather than unwinding across the boundary. A caller passing a non-NULL but dangling pointer is undefined behaviour by C's own contract — out of scope, as for any C library. |
 | A mutating command applied more than once by the two-call protocol | A response produced but not delivered is held on the handle and returned by the call that reads it, so a command runs once per delivered response. Pinned by three C ABI unit tests and by a streaming-equals-batch test in every binding. |
 | Denial of service via malformed or degenerate input (NaN, infinities, extreme magnitudes, a hostile spec) | A spec is validated before a scan begins, including rejecting one whose indicators need a feed the caller cannot supply; a non-finite division yields no value; parsing is bounded and total. The command envelope, spec parser and feed conversions are exercised by coverage-guided fuzzing in CI. |
 | Silently incorrect or nondeterministic results | The golden corpus holds every binding to byte-identical output; the parallel (rayon) and sequential (WASM) paths must agree byte-for-byte; streaming must equal batch in all nine reaches; coverage on the core is tracked by Codecov. |
@@ -60,8 +60,9 @@ credentials, no order flow.
 ## Guarantees the code is held to
 
 - `unsafe_code = "forbid"` workspace-wide; only `bindings/c` re-allows it locally.
-- No panic crosses the FFI boundary; errors are returned as JSON, never as an
-  abort.
+- A bad spec, universe or command is returned as an error in JSON. Any input that makes
+  the core panic would end the host process and counts as a flaw; five fuzz targets
+  look for one in CI.
 - Parsing is bounded and total — a hostile spec or dataset yields an error, not
   an unbounded allocation or a hang.
 - The parallel (rayon) and sequential (WASM) scan paths produce a byte-identical
