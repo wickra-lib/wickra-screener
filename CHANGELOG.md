@@ -13,9 +13,9 @@ Corrected documentation and refreshed dependencies; the library code is unchange
 
 ### Changed
 
-- **macOS is tested after the merge, not on every pull request.** `ci.yml` runs a
-  pull request on Linux and Windows; the push to `main` runs the same jobs on macOS as
-  well, and a release publishes only once that run is green.
+- **macOS is tested once, after the merge.** `ci.yml` runs a pull request on
+  Linux and Windows; the push to `main` adds one macOS job that runs the same steps
+  for every binding, and a release publishes only once that run is green.
 - **A draft pull request cannot be merged by accident.** The ci-ok gate
   now runs on a draft and fails there; skipped, it counted as passed and let
   auto-merge merge a draft the moment it was marked ready, before its CI ran.
