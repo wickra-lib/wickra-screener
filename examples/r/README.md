@@ -1,11 +1,12 @@
 # Wickra Screener examples — R
 
-Runnable R examples for the [Wickra Screener R binding](../../bindings/r). The package compiles a thin
-`.Call` glue layer against the C ABI library, so build the library and install
-the package first (the CI examples job does exactly this):
+`scan.R` is a screen in thirty lines of R, most of them the spec. It runs with the
+[R package](../../bindings/r) as published, or built from here:
 
 ```bash
 cargo build -p wickra-screener-c --release
+export WKSCREEN_INC="$PWD/bindings/c/include" WKSCREEN_LIB="$PWD/target/release"
+export LD_LIBRARY_PATH="$WKSCREEN_LIB:$LD_LIBRARY_PATH"     # on Windows: PATH
 R CMD INSTALL bindings/r
 ```
 
@@ -19,4 +20,4 @@ Rscript examples/r/scan.R
 
 | Example | What it does |
 |---------|--------------|
-| `scan.R` | A runnable R example: scan a small universe through the binding. |
+| `scan.R` | Prints one match and `"scanned":2`. |

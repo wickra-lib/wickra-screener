@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   which first downloads maven-help-plugin from Central; under Central's
   throttling (429) that download failed a release's Maven job. The version is
   now read from `bindings/java/pom.xml` directly.
+- **The READMEs say what this repository has.** The C# quick start runs as it stands; the
+  npm WebAssembly package is wasm-pack's bundler build without `init()`; the jar and the
+  NuGet package bring the native library; the release archives carry the C header, not the
+  C++ one. `docs/STREAMING.md` lists the seven commands of a `Screener`.
+- **Dependency updates from Dependabot (#245-#247):** `@napi-rs/cli` 3.11.1 in the
+  Node.js lock file, `Microsoft.NET.Test.Sdk` 18.12.0 and twelve GitHub Actions.
+
+### Security
+
+- **`Cargo.lock` takes `serde_json` 1.0.157, `serde` 1.0.230,
+  `pin-project-lite` 0.2.19 and `ecdsa` 0.17.1:** `cargo deny check` failed on the
+  advisories of `serde_json` 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and on the
+  yanked `serde` 1.0.229 and `ecdsa` 0.17.0.
 
 ## [0.3.3] - 2026-11-27
 

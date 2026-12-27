@@ -11,23 +11,16 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for Node.js. `npm install wickra-screener` — prebuilt native binary, no system dependencies.**
 
-Node.js bindings for the `wickra-screener` data-driven core (napi-rs). Build a
-`Screener` from a spec JSON, drive it with command JSON, read back scan
-reports — the same protocol as the native CLI and every other binding.
+The back end of a screener page: the front end sends the visitor's conditions as the JSON
+they are, and you scan. There is no query language to parse and no code of a visitor to run.
 
 ## Install
 
 ```bash
-npm install wickra-screener
+npm install wickra-screener     # Node.js 22 or newer; x64 and arm64 on Linux, macOS and Windows
 ```
-
-The native addon ships as a prebuilt binary per platform (Linux, macOS,
-Windows — x64 and arm64), selected automatically through optional
-dependencies. There is nothing to compile.
 
 ### Building from this repository (contributors)
 
@@ -69,33 +62,22 @@ console.log(version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Screener(specJson)` | Build a screener from a spec JSON (throws on an invalid spec). |
-| `screener.command(cmdJson)` | Apply a command JSON, return the response JSON. Commands: `set_spec`, `feed`, `feed_batch`, `evaluate`, `scan`, `reset`, `version`. |
-| `screener.version()` / `version()` | The library version. |
+Each match has `values`, the numbers that made it match, so the page can show why. A spec
+that is wrong makes `new Screener` throw; catch that and tell the visitor. `command` answers
+`{ ok: false, error }`. For live data instead of a `scan` there are `feed` and `evaluate`:
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of napi-rs, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+A scan blocks the event loop, 12.7 ms for a thousand symbols and five indicators, 51.3 with
+twenty. For several visitors at a time use worker threads
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
 - **Node.js API page:** <https://screener.wickra.org/api/node>
-- **Runnable example:** [`examples/node/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/node)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Example:** [`examples/node/scan.js`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/node/scan.js)
+- **What visitors may ask for:** [CONDITIONS.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/CONDITIONS.md)
 
 ## Security
 

@@ -11,39 +11,28 @@
 
 ---
 
-> **▶ Live demo:** all 515 indicators over real Binance market data, computed live in your browser — **[live.wickra.org](https://live.wickra.org)** · zero backend, powered by `wickra-wasm`.
-
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators — for WASM. `npm install wickra-screener-wasm` — pure WebAssembly, runs anywhere a modern JS engine does.**
 
-WASM bindings for the `wickra-screener` data-driven core, compiled to WebAssembly
-with wasm-bindgen.
-Build a `Screener` from a spec JSON, drive it with command JSON, read back scan
-reports — the same protocol as every other binding, running in the browser.
-
-The core is built with `--no-default-features`, so the scan is **sequential**
-(no rayon thread pool in the browser sandbox) and byte-identical to the native
-parallel scan.
+A screener page with no back end. The browser loads candles from an exchange's public API,
+scans them, and keeps the visitor's conditions to itself. Symbols are scanned one by one
+here, and the report is the same as from a server with many cores.
 
 ## Install
 
 ```bash
-npm install wickra-screener-wasm
+npm install wickra-screener-wasm     # wasm-pack's bundler build, for Vite or webpack
 ```
 
 ### Building from this repository (contributors)
 
 ```bash
-wasm-pack build --target web
+wasm-pack build --target web      # into pkg/, to be started with await init()
 ```
-
-This emits `pkg/` with the `.wasm` module and JS glue.
 
 ## Quick start
 
 ```js
-import init, { Screener, version } from "wickra-screener-wasm";
-
-await init();
+import { Screener, version } from "wickra-screener-wasm";
 
 const spec = JSON.stringify({
   universe: ["AAA", "BBB"],
@@ -72,33 +61,22 @@ console.log(version());
 
 ### API
 
-| Member | Description |
-|--------|-------------|
-| `new Screener(specJson)` | Build a screener from a spec JSON (throws on an invalid spec). |
-| `screener.command(cmdJson)` | Apply a command JSON, return the response JSON. |
-| `screener.version()` / `version()` | The library version. |
+When the visitor changes a condition, make a new `Screener` and `free()` the old one, or
+send `set_spec`. A half-finished condition throws in the constructor; `command` reports with
+`{ ok: false, error }`. For candles that arrive over a WebSocket see `feed` in
+[STREAMING.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/STREAMING.md#json-over-c-abi).
 
 ## Benchmark
 
-Every binding forwards to the same data-driven Rust core, so what this one adds is
-the call overhead of wasm-bindgen, not a different result. The core's throughput is
-measured by the repository's benchmark suite and the nightly `bench.yml` run; the
-numbers, the machine and how to reproduce them are in the repository
-[BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md).
+Only the native build has been timed: about 1.34 ms for a hundred symbols and five
+indicators, on all cores. For more than a few hundred symbols scan in a Web Worker
+([BENCHMARKS.md](https://github.com/wickra-lib/wickra-screener/blob/main/BENCHMARKS.md)).
 
 ## Documentation
 
-The full guide, the spec reference and the API documentation live in the main
-repository and the documentation site:
-
-- **Repository:** <https://github.com/wickra-lib/wickra-screener>
-- **Docs** (guides, spec reference, cookbook): <https://screener.wickra.org>
 - **WebAssembly API page:** <https://screener.wickra.org/api/wasm>
-- **Runnable example:** [`examples/wasm/`](https://github.com/wickra-lib/wickra-screener/tree/main/examples/wasm)
-
-Wickra Screener ships native bindings for Python, Node.js, WASM and Rust, plus a C ABI hub that any
-C-capable language (C, C++, C#, Go, Java, R) links against — all forwarding to the
-same data-driven, `unsafe`-forbidden Rust core.
+- **Matches with their reasons, in a table:** [`examples/wasm/scan.html`](https://github.com/wickra-lib/wickra-screener/blob/main/examples/wasm/scan.html)
+- **Names for the indicator menu:** [INDICATORS.md](https://github.com/wickra-lib/wickra-screener/blob/main/docs/INDICATORS.md)
 
 ## Security
 

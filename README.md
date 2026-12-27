@@ -26,13 +26,9 @@
 
 **Scan thousands of symbols in parallel against data-driven conditions over 495 O(1) streaming indicators.**
 
-> **▶ Live demos:** the backtester compiled to WebAssembly, an equity curve building bar by bar — **[backtest-live.wickra.org](https://backtest-live.wickra.org)**;
-> one StrategySpec side by side in Python, Rust, JS and Go — **[playground.wickra.org](https://playground.wickra.org)**;
-> all 515 indicators of the core over a real Binance feed — **[live.wickra.org](https://live.wickra.org)**. Zero backend, all of them.
-
-**Part of the [Wickra ecosystem](#ecosystem):** the same data-driven core and ten-language binding surface also power [wickra-exchange](https://github.com/wickra-lib/wickra-exchange), [wickra-backtest](https://github.com/wickra-lib/wickra-backtest), [wickra-terminal](https://github.com/wickra-lib/wickra-terminal) and 20 more — see [the full list](https://github.com/wickra-lib).
-
-**Site:** [screener.wickra.org](https://screener.wickra.org) — install per language, API pages, benchmarks · **Core docs:** [docs.wickra.org](https://docs.wickra.org) — the indicator catalogue the products share.
+A first scan in your language is at **[screener.wickra.org](https://screener.wickra.org)**.
+For the parameters of an indicator you want to screen by, open its page in the
+[catalogue](https://docs.wickra.org/Indicators-Overview).
 
 Wickra Screener is one data-driven core, [`wickra-screener-core`](crates/wickra-screener-core):
 a serde **condition tree** (`ScanSpec`) is folded over each symbol's history with
@@ -65,17 +61,14 @@ let report = screener.evaluate();
 
 ## Status
 
-**0.3.3 — the current release.** The core, the CLI, all ten language bindings,
-the byte-exact golden corpus, property + fuzz tests, benchmarks and one runnable
-example per language are in place and green across the full CI matrix (10
-languages × 3 OS). [ROADMAP.md](ROADMAP.md) has what is done, what is open and
-what is not planned.
+**0.3.3 — the current release.** Batch and streaming scans, cross-section, breadth and the
+side feeds work in every language; `cargo install wickra-screener` installs the command
+line tool. [ROADMAP.md](ROADMAP.md) has what is done, what is open and what is not planned.
 
 ## Documentation
 
-- [Architecture](ARCHITECTURE.md) — the core, the data-driven boundary, the binding surface.
+- [Architecture](ARCHITECTURE.md) — how a condition tree is evaluated over a universe.
 - Guides under [`docs/`](docs): [Conditions & ScanSpec](docs/CONDITIONS.md) · [Indicators](docs/INDICATORS.md) · [Cross-section & breadth](docs/CROSS_SECTION.md) · [Streaming vs batch](docs/STREAMING.md) · [Cookbook](docs/Cookbook.md) · [Internals](docs/ARCHITECTURE.md).
-- [ROADMAP.md](ROADMAP.md) · [BENCHMARKS.md](BENCHMARKS.md) · [THREAT_MODEL.md](THREAT_MODEL.md) · [SECURITY.md](SECURITY.md).
 
 ## Quickstart
 
@@ -85,6 +78,15 @@ cargo run -p wickra-screener -- --spec golden/specs/momentum.json --data golden/
 
 # Raw ScanReport JSON (the same bytes every binding returns):
 cargo run -p wickra-screener -- --spec golden/specs/momentum.json --data golden/data --format json
+```
+
+```text
+symbol  score        Roc(10)      Roc(10)#rank  Rsi(14)
+sym-02  12.40992077  12.40992077  1             72.16446816
+sym-01  11.19073895  11.19073895  2             86.16131761
+sym-03  9.5107528    9.5107528    3             100
+
+3 match(es), 6 scanned
 ```
 
 Each `<SYMBOL>.csv` in the `--data` directory is one symbol's candle history. The
@@ -98,7 +100,7 @@ the ten exchanges the [wickra-exchange](https://github.com/wickra-lib/wickra-exc
 facade supports — public market data only, no key sent and no order placed:
 
 ```bash
-cargo run -p wickra-screener --features live --   --spec myscreen.json --live binance --interval 1h --bars 500
+cargo run -p wickra-screener --features live -- --spec myscreen.json --live binance --interval 1h --bars 500
 ```
 
 ## ScanSpec / conditions
@@ -145,8 +147,8 @@ byte-identical between the parallel and sequential scan paths.
 
 ## Use in any language
 
-The same `Screener` handle — construct from a JSON spec, drive with
-`command(json) -> json`, read `version` — is reachable from every binding:
+Write the screen once as JSON and share the file; whoever runs it gets your list, in any of
+the ten languages. In Python:
 
 ```python
 from wickra_screener import Screener
@@ -156,9 +158,11 @@ s = Screener('{"universe":["AAA","BBB"],"condition":{"type":"cmp",'
 report = s.command('{"cmd":"scan","data":{"AAA":[...],"BBB":[...]}}')  # JSON ScanReport
 ```
 
-The C ABI hub (`bindings/c`) backs C, C++, C#, Go, Java and R; Rust, Python,
-Node.js and WASM are native. See each `bindings/<lang>/README.md` and the runnable
-[`examples/`](examples).
+What to install and how to feed it live: [Python](bindings/python/README.md) ·
+[Node.js](bindings/node/README.md) · [WebAssembly](bindings/wasm/README.md) ·
+[Go](bindings/go/README.md) · [Java](bindings/java/README.md) ·
+[C#](bindings/csharp/README.md) · [C and C++](bindings/c/README.md) ·
+[R](bindings/r/README.md), and for Rust the crate `wickra-screener-core`.
 
 ## Project layout
 
@@ -239,9 +243,8 @@ ctest --test-dir examples/c/build --output-on-failure
 cargo +nightly fuzz run spec_parse -- -max_total_time=30
 ```
 
-Every binding runs the same committed corpus under [`golden/`](golden/) and has
-to reproduce each expected report **byte for byte** — that is what makes the
-cross-language claim checkable rather than asserted. Regenerating those files is
+The twelve specs in [`golden/`](golden/) are scanned by every binding, and each report has
+to equal the stored one **byte for byte**. Regenerating the reports is
 `cargo test -p wickra-screener-core --test golden -- --ignored`, and the diff is meant
 to be read before it is committed.
 
@@ -253,44 +256,24 @@ to be read before it is committed.
 
 ## Benchmarks
 
-`crates/wickra-screener-bench` measures `scan_batch` scaling by universe size and
-indicator count, parallel vs sequential. See [BENCHMARKS.md](BENCHMARKS.md).
+1 000 symbols and five indicators are scanned in about 12.7 ms, 10 000 in 126 ms; with
+twenty indicators it takes four times as long. The method and the other sizes:
+[BENCHMARKS.md](BENCHMARKS.md).
 
 ## Ecosystem
 
-Part of the [Wickra](https://github.com/wickra-lib/wickra) family — each one a
-data-driven core with a CLI and the same ten-language binding surface:
+With `--live` the candles come through
+[**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange); the indicator names
+are those of [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest), where a
+condition that found good symbols can be tried as an entry rule. Related questions have
+their own tools:
 
-- [**wickra**](https://github.com/wickra-lib/wickra) — main library (Rust core + Python / Node.js / WASM bindings + a C ABI for C / C++ / C# / Go / Java / R)
-- [**wickra-playground**](https://github.com/wickra-lib/wickra-playground) — a polyglot strategy playground: one StrategySpec live side by side in Python, Rust, JS and Go, entirely in the browser
-- [**wickra-exchange**](https://github.com/wickra-lib/wickra-exchange) — unified market-data + execution across ten crypto exchanges
-- [**wickra-backtest**](https://github.com/wickra-lib/wickra-backtest) — event-driven backtester over the Wickra core
-- [**wickra-terminal**](https://github.com/wickra-lib/wickra-terminal) — the trading terminal: a TUI and a browser renderer over the stack
-- [**wickra-xray**](https://github.com/wickra-lib/wickra-xray) — market-microstructure explorer: footprint, order-book heatmap, liquidation map, funding/OI divergence
-- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — perp-universe alert radar: OI delta, funding flip, book imbalance, liquidation clusters, OI/price divergence
-- [**wickra-copilot**](https://github.com/wickra-lib/wickra-copilot) — local market copilot grounded in real order-book, liquidation and funding microstructure
-- [**wickra-shazam**](https://github.com/wickra-lib/wickra-shazam) — match an asset's current microstructure fingerprint against its entire history
-- [**wickra-benchmark**](https://github.com/wickra-lib/wickra-benchmark) — reproducible, golden-verified benchmark suite — recompute any (strategy, dataset, report) in ten languages and confirm it byte-for-byte
-- [**wickra-strategy-ci**](https://github.com/wickra-lib/wickra-strategy-ci) — Jest for trading strategies: golden-pin the report, catch regressions in CI, property-test against fuzzed data
-- [**wickra-verify**](https://github.com/wickra-lib/wickra-verify) — confirm or refute a claimed backtest report against its strategy and data, in ten languages
-- [**wickra-proof**](https://github.com/wickra-lib/wickra-proof) — Proof-of-Backtest: deterministic (spec, data) → report + blake3 hash, recomputable byte-for-byte in ten languages
-- [**wickra-zk**](https://github.com/wickra-lib/wickra-zk) — prove a backtest zero-knowledge — on-chain-verifiable performance without revealing the data or the strategy
-- [**wickra-impact**](https://github.com/wickra-lib/wickra-impact) — the backtester that knows you would have moved the market: agent-based fills on the real historical L2 order book
-- [**wickra-darwin**](https://github.com/wickra-lib/wickra-darwin) — evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the whole indicator registry
-- [**wickra-gym**](https://github.com/wickra-lib/wickra-gym) — a Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts
-- [**wickra-feature-store**](https://github.com/wickra-lib/wickra-feature-store) — OHLCV and microstructure streams into ML-ready feature matrices over 495 O(1) streaming indicators
-- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — a vector database of the whole market: every asset a live vector over the indicator registry, for similarity search, clustering and anomaly detection
-- [**wickra-timemachine**](https://github.com/wickra-lib/wickra-timemachine) — scrub the whole market like a video — every symbol, full order book, rewound to any moment via deterministic re-fold
-- [**wickra-synth**](https://github.com/wickra-lib/wickra-synth) — deterministic synthetic market microstructure: OHLCV, order book, trades and funding from a single seed
-- [**wickra-compile**](https://github.com/wickra-lib/wickra-compile) — compile a strategy spec into a standalone deployable: a WASM module, a self-contained binary, or a `no_std` artifact
-- [**wickra-embed**](https://github.com/wickra-lib/wickra-embed) — allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core
-- [**wickra-pico**](https://github.com/wickra-lib/wickra-pico) — the O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross
+- [**wickra-radar**](https://github.com/wickra-lib/wickra-radar) — not *which symbols are*
+  but *which just became*: alerts on perpetuals when something changes.
+- [**wickra-genome**](https://github.com/wickra-lib/wickra-genome) — for the symbols like
+  one you know, when you cannot say what makes it special.
 
-The screener's own guides live in [`docs/`](docs/) beside the code; its site,
-with the in-browser demo and the benchmark figures, is at
-[screener.wickra.org](https://screener.wickra.org). The indicator library's
-reference is at [docs.wickra.org](https://docs.wickra.org) and the org landing
-page at [wickra.org](https://wickra.org).
+All repositories: [github.com/wickra-lib](https://github.com/wickra-lib).
 
 ## Contributing
 
