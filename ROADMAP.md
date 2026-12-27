@@ -23,8 +23,7 @@ CI-green pull requests. Status below is updated as phases complete.
 6. **ABI harness + examples** — cbindgen header sync-check and one runnable
    example per language, with a C/C++ CMake harness. *Landed.*
 7. **CI/CD** — the full workflow matrix (all languages), OpenSSF Scorecard, Best
-   Practices, link check, and the release workflow. *Landed; the release
-   workflow has never run, see Publication.*
+   Practices, link check, and the release workflow. *Landed.*
 8. **README, badges, docs** — the banner + badge treatment and the docs guides
    (conditions, indicators, cross-section, streaming, cookbook). *Landed.*
 
@@ -38,7 +37,7 @@ CI-green pull requests. Status below is updated as phases complete.
 
 ## Publication
 
-0.1.0 is published. Getting there took one thing that was not in this
+The screener is published. Getting there took one thing that was not in this
 repository, and it is worth leaving written down because the same shape will
 recur.
 
