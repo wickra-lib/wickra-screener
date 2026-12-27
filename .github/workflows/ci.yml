@@ -425,6 +425,7 @@ jobs:
         run: cargo llvm-cov report --lcov --output-path lcov.info
       - name: Upload to Codecov
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        if: ${{ !startsWith(github.head_ref, 'release/') && !startsWith(github.event.head_commit.message, 'release:') }}
         with:
           files: lcov.info
           # An organization-level upload token carries no repository identity,
