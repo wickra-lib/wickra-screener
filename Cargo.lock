@@ -2228,7 +2228,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -2685,9 +2685,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-backtest-core"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5e7be2d327c5670e9ffdb9c726714cbb204730ff9a00e1b869364256b9c9dfc2"
+checksum = "6e569d7890d231e5b0c4f483ad9a7c91172aace999b11df18c842e7c7778cd24"
 dependencies = [
  "schemars",
  "serde",
@@ -2698,9 +2698,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-core"
-version = "2.2.1"
+version = "2.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9509eb4af5a3d5036e16c11039032e5c834041117851f4833dbf961161974743"
+checksum = "a20099a1845d9f1bcaae959cdf7d89615eee938fa8a700e6188313752bf20219"
 dependencies = [
  "rayon",
  "thiserror",
@@ -2709,9 +2709,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-data"
-version = "2.2.1"
+version = "2.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "faaf2ce36cd91aae4a65cb5324919c64a77b80b1664ce37315a01f6a47f00cbe"
+checksum = "7704d5174895d6d25c83c72624d951ed8c7fff5202d7d2cc74c4ad7a65f773db"
 dependencies = [
  "csv",
  "serde",
@@ -2722,9 +2722,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-exchange"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0a95206ed1ff9323c931a2288c29c0b1cc5ddff96fc61d166304629204b28c19"
+checksum = "ab20cd3db3c09040ee6d586ae189beb72969d6dd6bf77c57c5866e0f0299e5d1"
 dependencies = [
  "flate2",
  "futures-util",
@@ -2736,9 +2736,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-exchange-core"
-version = "0.2.3"
+version = "0.2.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0bb8c22968bfbe438bbb75fa3d7687d9a991f01b0820288e8defcc99ef283cae"
+checksum = "899824426aee48666aa55fe92c77af75bf2a71dc4892c5c1844041bd75b50f8a"
 dependencies = [
  "base64",
  "hex",
@@ -2831,9 +2831,9 @@ dependencies = [
 
 [[package]]
 name = "wickra-simd"
-version = "2.2.1"
+version = "2.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3cbff8e9a1d8a87ce3206db66056181f70b833645219c7cc2a77abb00a083663"
+checksum = "d2f27349af2d1c4a196aced3681f5645b8f51cef3a965313a3402899f166207a"
 
 [[package]]
 name = "winapi-util"
