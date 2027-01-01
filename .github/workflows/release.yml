@@ -208,7 +208,7 @@ jobs:
 
       # CycloneDX SBOM per published crate.
       - name: Install cargo-cyclonedx
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: cargo-cyclonedx
 
@@ -367,7 +367,7 @@ jobs:
       # The toolchain download flakes on the Windows runners often enough that a
       # rerun with no code change is the standard fix. One retry costs half a
       # minute; a failed job costs the whole matrix a rerun.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: setup_node
         continue-on-error: true
         with:
@@ -378,7 +378,7 @@ jobs:
         shell: bash
       - name: Retry the toolchain download
         if: steps.setup_node.outcome == 'failure'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
       - uses: ./.github/actions/setup-rust
@@ -422,7 +422,7 @@ jobs:
       # The toolchain download flakes on the Windows runners often enough that a
       # rerun with no code change is the standard fix. One retry costs half a
       # minute; a failed job costs the whole matrix a rerun.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: setup_node
         continue-on-error: true
         with:
@@ -434,7 +434,7 @@ jobs:
         shell: bash
       - name: Retry the toolchain download
         if: steps.setup_node.outcome == 'failure'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
@@ -575,7 +575,7 @@ jobs:
       # The toolchain download flakes on the Windows runners often enough that a
       # rerun with no code change is the standard fix. One retry costs half a
       # minute; a failed job costs the whole matrix a rerun.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         id: setup_node
         continue-on-error: true
         with:
@@ -587,7 +587,7 @@ jobs:
         shell: bash
       - name: Retry the toolchain download
         if: steps.setup_node.outcome == 'failure'
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
@@ -596,7 +596,7 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Install wasm-pack (latest, via prebuilt binary)
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        uses: taiki-e/install-action@f3a5dec8ce3745cc672898b7480dc5425573cb87 # v2.91.8
         with:
           tool: wasm-pack
       - name: Build WASM package (bundler target)
@@ -634,7 +634,7 @@ jobs:
       id-token: write # Sigstore provenance from the GitHub OIDC token
     steps:
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
@@ -1063,7 +1063,7 @@ jobs:
       # commit goes through the API, so GitHub signs it.
       - name: Mint a token for wickra-screener-go
         id: mirror-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.WICKRA_BOT_CLIENT_ID }}
           private-key: ${{ secrets.WICKRA_BOT_PRIVATE_KEY }}
@@ -1153,7 +1153,7 @@ jobs:
           ls -lh release-assets/
           echo "asset-count=$(find release-assets/ -type f | wc -l)"
       - name: Create / update the draft GitHub Release with assets
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
           name: wickra-screener ${{ steps.tag.outputs.tag }}
